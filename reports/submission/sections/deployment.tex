@@ -1,0 +1,39 @@
+\section{Nasadenie}
+\label{sec:deployment}
+
+\subsection{Lokálny dávkový prototyp}
+Riešenie je dostupné ako príkaz pre lokálne spracovanie dávky.
+Obsluha exportuje CSV s jedinečným \texttt{id} a 28 dostupnými
+meraniami. Nástroj overí stĺpce a vstupy, načíta klasifikátor vybraný
+na validácii a poskytne zoradený zoznam na premeranie. Meranie
+\texttt{f\_09} môže v súbore chýbať; nástroj ho pri skórovaní nepoužíva.
+Model sa pri spracovaní dávky netrénuje.
+
+\begin{verbatim}
+uv run --locked python -m latentra.review \
+  --input batch.csv --output recheck.csv --budget 0.10
+\end{verbatim}
+
+Výstup obsahuje iba vybrané riadky so stĺpcami
+\texttt{id}, \texttt{rank} a \texttt{risk\_score}.
+Pri $n$ vstupných riadkoch a rozpočte $b$ vyberie
+$\lfloor n b \rfloor$ riadkov; rovnaké skóre rieši rovnakým spôsobom
+ako vyhodnotenie modelov. \texttt{risk\_score} je modelový odhad na
+určenie poradia. Jeho kalibráciu ani použitie ako technického
+rozhodovacieho prahu sme neoverovali.
+
+Pri overení na testovacej dávke bez \texttt{f\_09} nástroj vybral
+v rovnakom poradí všetkých 1\,960 riadkov z hodnotenia modelu.
+Porovnaním identifikátorov s odloženými skutočnými hodnotami sme
+potvrdili 1\,058 vysokých meraní. Táto kontrola prebehla oddelene od
+skórovania. Opisné profily a hlasovanie sa pri tvorbe zoznamu nepoužívajú.
+
+\subsection{Podmienky prevádzkového nasadenia}
+Obsluha použije zoznam ako pracovnú frontu a rozhodne podľa
+skutočného výsledku opakovaného merania. Na reálnej linke zatiaľ
+riešenie nebolo nasadené: dáta sú simulované, merania sú anonymné
+a nepoznáme mechanizmus výpadku, cenu premerania ani prijateľnú
+chybovosť. Pred zavedením by bolo potrebné s obsluhou dohodnúť
+definíciu vysokej hodnoty a kapacitu, overiť model na reálnych
+prípadoch nedostupného merania a v pilotnej prevádzke sledovať
+senzitivitu pri stanovenej kapacite.

@@ -1,0 +1,75 @@
+\section{Modelovanie}
+\label{sec:modeling}
+
+\subsection{Referenčné pravidlá a klasifikátory}
+Referenčné pravidlá uprednostňujú nízke \texttt{f\_08}, nízke
+\texttt{f\_12} alebo nízky priemer ich dvoch trénovacích percentilov.
+Na validácii zachytili 469, 225 a 567 vysokých hodnôt pri 1\,568
+premeraniach. Kombinované pravidlo ponechávame ako porovnávací základ;
+zachytilo o~98 prípadov viac než samotné \texttt{f\_08}.
+
+Logistická regresia modeluje aditívne logaritmické šance; jej
+štandardizáciu počítame vo vnútri každého trénovacieho foldu.
+Rozhodovací strom sa učí prahy a interakcie bez škálovania.
+Náhodný les priemeruje odhady 96 stromov; stromy trénuje na výberoch
+s opakovaním a pri vetvení zvažuje náhodnú podmnožinu atribútov.
+
+Pre logistickú regresiu skúšame $C \in \{0{,}01,\,0{,}1,\,1\}$.
+Pre strom meníme maximálnu hĺbku (4 alebo 8) a minimálnu veľkosť listu
+(20 alebo 100). Pre les porovnávame minimálne veľkosti listu 5 a 25
+a dva spôsoby výberu atribútov pri vetvení: odmocninu z ich počtu
+alebo polovicu. Z každej mriežky vyberieme konfiguráciu s najvyššou
+priemernou senzitivitou pri 10\,\% kapacite v trojnásobnej stratifikovanej
+krížovej validácii v rámci trénovacej množiny. Výber nastavení je
+zhrnutý v tab.~\ref{tab:settings}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Vybrané nastavenia a počet zachytených hodnôt na validácii.
+  Stĺpec CV uvádza priemernú senzitivitu vo vnútornej krížovej validácii.}
+  \label{tab:settings}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Metóda & Nastavenia & CV (\%) & Validačné TP \\
+    \midrule
+    Percentilové pravidlo & Priemer percentilov \texttt{f\_08} a \texttt{f\_12}
+      & --- & 567 \\
+    Logistická regresia & $C=0{,}01$ & 54,77 & 843 \\
+    Rozhodovací strom & Hĺbka 8, min. 20 v liste & 52,51 & 806 \\
+    Náhodný les & 96 stromov, 14 z 28 vstupov, min. 25 v liste & 56,88 & 871 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Modely s vybranými nastaveniami znovu trénujeme na celom train.
+Klasifikátory porovnávame podľa poradia odhadu rizika, pravidlo podľa
+opačného poradia priemeru percentilov. Pri zhodách skóre používame pre
+všetky metódy rovnaké premiešanie zoradených identifikátorov so seedom 42.
+Podľa počtu zachytených hodnôt na validácii vyhral les; jeho výber bol
+zaznamenaný pred vyhodnotením testu.
+
+\subsection{Opisné modely a konsenzus}
+Pri opisnom modelovaní štandardizujeme 28 vstupov pomocou trénovacích
+priemerov a smerodajných odchýlok. K-Means priraďuje najbližší centroid,
+model gaussovskej zmesi (GMM) umožňuje rôzne tvary komponentov a používa
+plné kovariančné matice. Pre každé $k$ od 2 do 10 modely trénujeme
+na troch podvzorkách po 8\,192 trénovacích riadkov (seedy 42 až 44)
+a overujeme ich na rovnakých validačných riadkoch. K-Means má pri každom
+trénovaní päť inicializácií.
+
+Stabilitu hodnotíme priemerným párovým upraveným Randovým indexom
+(ARI), ktorý nezávisí od názvov skupín. Oddelenie hodnotíme euklidovským
+siluetovým koeficientom na pevnej vzorke 1\,800 validačných riadkov.
+Vyžadujeme konvergenciu a najmenej 1\,\% pozorovaní v každej skupine
+pri všetkých opakovaniach. Medzi riešeniami do 0,05 od najlepšej
+prípustnej stability volíme najmenšie $k$ so siluetou do 0,01 od
+najlepšej zostávajúcej hodnoty. Vybrané modely potom trénujeme
+na celom train.
+
+V doplnkovom experimente spojíme GMM so štyrmi komponentmi a K-Means
+so štyrmi centroidmi. Označenia oboch rozdelení na train zosúladíme
+jednoznačným priradením s maximálnym prekryvom. Pri zhode hlasov
+vrátime profil, pri nezhode výsledok \textit{neisté}. Samostatný strom
+sa učí päť možných výsledkov tohto hlasovania. Skúša hĺbky 4, 8, 12
+a 16 s minimálne 20 alebo 100 riadkami v liste. Na validácii ho
+vyberáme podľa makro-F1, ktoré dáva každému výsledku rovnakú váhu.

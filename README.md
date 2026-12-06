@@ -3,6 +3,23 @@
 Exploring simulated manufacturing control measurements from Kaggle’s
 [Tabular Playground Series – July 2022](https://www.kaggle.com/competitions/tabular-playground-series-jul-2022/data).
 
+## Submission and defense
+
+- [Slovak CRISP-DM report (PDF)](reports/submission/main.pdf) with the model comparison and deployment rationale.
+- [Slovak defense slides (PDF)](reports/submission/slides.pdf).
+- [LaTeX sources](reports/submission/). Fill in both team names in `reports/submission/metadata.tex` before handing in the PDFs.
+
+To rebuild both PDFs, run from `reports/submission/` with [Tectonic](https://tectonic-typesetting.github.io/):
+
+```sh
+tectonic main.tex
+tectonic slides.tex
+```
+
+The figures are read from `reports/figures/`. Submit the report with the Python
+source and environment files; the Kaggle CSVs and locally fitted artifacts are
+reproducible using the commands below.
+
 ## Local setup
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run
@@ -124,3 +141,25 @@ Omit `--no-show` to open the linked 2D/3D plots after the run, or reopen with
 `uv run --locked python -m latentra.cluster_viewer`. The four views are the
 original K-Means, GMM, aligned four-cluster K-Means voter, and consensus.
 Gray crosses mean disagreement; the coverage in the title uses all validation rows.
+
+## Deployment prototype: export a remeasurement queue
+
+After running Milestone 3, score a batch with the saved validation-selected classifier:
+
+```sh
+uv run --locked python -m latentra.review \
+  --input batch.csv --output recheck.csv --budget 0.10
+```
+
+The input is a comma-separated UTF-8 CSV with a unique, non-blank `id` and finite
+numeric values for `f_00` through `f_28` except `f_09`. Extra columns, including
+`f_09`, are ignored when scoring. The output contains only selected rows, in
+priority order, with `id`, `rank` and `risk_score`. The budget is a fraction
+between 0 and 1 (default 0.10); a batch of *n* rows has
+`floor(n × budget)` rechecks. Ties use the same seeded ordering as the evaluation.
+Integer IDs sort numerically; other IDs are kept as text, including padded IDs.
+
+The command does not train a model or use Kaggle credentials. It uses
+`artifacts/milestone-3/selection.json` and `selected_model.joblib`; regenerate
+both with Milestone 3 if they are missing. On the held-out batch without `f_09`,
+the command reproduced the evaluation's queue of 1,960 rows in the same order.

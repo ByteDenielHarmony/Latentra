@@ -19,6 +19,8 @@ from . import config as cfg
 from .baseline import review_scores, select_for_review
 from .data import load_measurements, prediction_inputs, split_ids
 
+ARTIFACTS = cfg.ROOT / "artifacts/milestone-3"
+
 
 def candidates():
     return {
@@ -69,8 +71,7 @@ def main(*, show=True):
 
     train, y = partition("train")
     tables = cfg.REPORTS / "tables"
-    artifacts = cfg.ROOT / "artifacts/milestone-3"
-    for path in [tables, artifacts]:
+    for path in (tables, ARTIFACTS):
         path.mkdir(parents=True, exist_ok=True)
     folds = StratifiedKFold(n_splits=3, shuffle=True, random_state=cfg.SEED)
     models, settings, trials = {}, {}, []
@@ -101,9 +102,9 @@ def main(*, show=True):
     winner = max(validation, key=lambda row: row["tp"])["model"]
     decision = dict(winner=winner, criterion="validation true positives at fixed budget",
                     budget=cfg.REVIEW_BUDGET, settings=settings)
-    (artifacts / "selection.json").write_text(json.dumps(decision, indent=2) + "\n")
+    (ARTIFACTS / "selection.json").write_text(json.dumps(decision, indent=2) + "\n")
     if winner != "baseline":
-        joblib.dump(models[winner], artifacts / "selected_model.joblib", compress=3)
+        joblib.dump(models[winner], ARTIFACTS / "selected_model.joblib", compress=3)
     rows.extend(evaluate("test", *partition("test")))
     results = pd.DataFrame(rows)
     results.to_csv(tables / "classifier_comparison.csv", index=False)

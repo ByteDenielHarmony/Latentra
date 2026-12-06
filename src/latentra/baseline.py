@@ -1,5 +1,7 @@
 """Compare fixed-budget remeasurement rules on the validation split."""
 
+from decimal import Decimal
+
 import numpy as np
 import pandas as pd
 
@@ -25,7 +27,9 @@ def select_for_review(scores: pd.Series, budget: float = cfg.REVIEW_BUDGET) -> p
         raise ValueError("Expected unique IDs, complete scores, and a budget in [0, 1].")
     shuffled = np.random.default_rng(cfg.SEED).permutation(scores.index.sort_values())
     ranked = scores.loc[shuffled].sort_values(kind="stable")
-    return ranked.index[:int(len(scores) * budget)]
+    # Keep a whole slot when binary floating-point multiplication falls short.
+    count = int(len(scores) * Decimal(str(float(budget))))
+    return ranked.index[:count]
 
 
 def compare_rules(scores: pd.DataFrame, high: pd.Series) -> pd.DataFrame:

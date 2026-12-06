@@ -1,0 +1,94 @@
+\documentclass[a4paper,journal,onecolumn]{IEEEtran}
+
+\usepackage[slovak]{babel}
+\usepackage{fontspec}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\graphicspath{{../figures/}}
+\definecolor{LatentraTeal}{HTML}{116572}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=LatentraTeal,
+  citecolor=LatentraTeal,
+  urlcolor=LatentraTeal,
+  pdftitle={Latentra: Prioritizácia premeraní a opis prevádzkových profilov}
+}
+\input{metadata}
+\renewcommand{\abstractname}{Abstrakt}
+\renewcommand{\IEEEkeywordsname}{Kľúčové slová}
+
+\title{Latentra: Prioritizácia premeraní\\ a opis prevádzkových profilov}
+\author{\ifx\TeamNames\empty\else\TeamNames\\\fi Semestrálne zadanie · \ProjectCourse}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Skúmame, ako pri pevnej kapacite opakovaného merania zachytiť čo najviac
+vysokých hodnôt chýbajúceho merania. Na 98\,000 simulovaných pozorovaniach
+porovnávame percentilové pravidlo, logistickú regresiu, rozhodovací strom
+a náhodný les. Pri 1\,960 testovacích premeraniach našiel les 1\,058
+vysokých hodnôt oproti 703 pri referenčnom pravidle; senzitivita bola
+57,07\,\%. Pomocou K-Means a gaussovskej zmesi opisujeme prevádzkové
+profily bez známych označení stavov. Dvojica metód dosiahla pri hlasovaní
+testovacie pokrytie 72,92\,\%. Lokálny nástroj prevádza odhad rizika na
+poradie riadkov na premeranie. Výsledky predstavujú overenie postupu na
+simulovaných dátach.
+\end{abstract}
+
+\begin{IEEEkeywords}
+CRISP-DM, opakované meranie, senzitivita pri pevnej kapacite,
+zhlukovanie, prevádzkové profily.
+\end{IEEEkeywords}
+
+\input{sections/objectives}
+\input{sections/data}
+\input{sections/modeling}
+\input{sections/evaluation}
+\FloatBarrier
+\input{sections/deployment}
+
+\section{Záver}
+Pri rovnakej testovacej kapacite zachytil náhodný les o~355 viac vysokých
+hodnôt než percentilové pravidlo a o~30 viac než logistická regresia.
+Profily K-Means a GMM odhalili skupiny s rôznym výskytom vysokej hodnoty,
+hoci podľa interných metrík sú slabo oddelené. Rýchlejší strom zjednodušuje
+hlasovanie za cenu straty časti neistých rozhodnutí. Praktickým
+výstupom je lokálny nástroj pre zoznam premeraní; prenos na reálnu linku
+treba overiť na nezávislých prevádzkových údajoch.
+
+\appendices
+\section{Reprodukovateľnosť}
+\label{sec:reproducibility}
+Projekt používa Python 3.13, \texttt{uv} a uzamknuté závislosti v súbore
+\texttt{uv.lock}. Nasledujúce príkazy spúšťame z koreňa repozitára.
+Pri prvom stiahnutí dát treba prijať pravidlá súťaže a nastaviť prístup
+podľa \texttt{README.md}.
+
+\begin{verbatim}
+uv sync --locked
+uv run --locked python scripts/download_data.py
+uv run --locked python -m latentra.explore
+uv run --locked python -m latentra.baseline
+uv run --locked python -m latentra.prediction --no-show
+uv run --locked python -m latentra.clustering --no-show
+uv run --locked python -m latentra.consensus --no-show
+uv run --locked python -m unittest discover -s tests
+\end{verbatim}
+
+Výsledky sú v adresároch \texttt{reports/tables/} a \texttt{reports/figures/}.
+Lokálne artefakty rozdelenia a natrénované modely sa generujú do
+\texttt{artifacts/}. Interaktívne prehliadače otvoríme príkazmi:
+\begin{verbatim}
+uv run --locked python -m latentra.prediction_viewer
+uv run --locked python -m latentra.cluster_viewer
+\end{verbatim}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

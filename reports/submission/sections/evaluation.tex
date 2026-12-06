@@ -1,0 +1,158 @@
+\section{Vyhodnotenie}
+\label{sec:evaluation}
+
+\subsection{Prediktívna úloha}
+Na testovacej množine bolo 1\,854 z 19\,600 meraní vysokých (9,46\,\%).
+Pri rovnakých 1\,960 premeraniach našiel les 1\,058 vysokých meraní,
+logistická regresia 1\,028, strom 988 a percentilové pravidlo 703
+(obr.~\ref{fig:prediction}). Les má o~355 zachytených vysokých hodnôt
+viac než pravidlo a o~30 viac než logistická regresia. Celkovú presnosť,
+senzitivitu, špecificitu a ROC-AUC všetkých modelov uvádza
+tab.~\ref{tab:metrics}. Matice chýb uvádza tab.~\ref{tab:counts}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Prediktívne metriky na trénovacej a testovacej množine.
+  Nastavenia jednotlivých metód sú v tab.~\ref{tab:settings}.
+  Metriky s výnimkou ROC-AUC vychádzajú z výberu na premeranie pri 10\,\%.}
+  \label{tab:metrics}
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    Množina & Metóda & Presnosť (\%) & Senzitivita (\%) & Špecificita (\%) & ROC-AUC \\
+    \midrule
+    Trénovacia & Percentilové pravidlo & 87,44 & 36,85 & 92,90 & 0,802 \\
+    & Logistická regresia & 90,94 & 54,81 & 94,83 & 0,891 \\
+    & Rozhodovací strom & 91,55 & 57,94 & 95,42 & 0,910 \\
+    & Náhodný les & 93,43 & 67,64 & 96,22 & 0,960 \\
+    \addlinespace
+    Testovacia & Percentilové pravidlo & 87,71 & 37,92 & 92,92 & 0,799 \\
+    & Logistická regresia & 91,03 & 55,45 & 94,75 & 0,890 \\
+    & Rozhodovací strom & 90,62 & 53,29 & 94,52 & 0,876 \\
+    & Náhodný les & \textbf{91,34} & \textbf{57,07} & \textbf{94,92} & \textbf{0,901} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Počty v kontingenčných tabuľkách. TP: zachytené vysoké;
+  FN: nezachytené vysoké; FP: premerané bežné; TN: nepremerané bežné.}
+  \label{tab:counts}
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    Množina & Metóda & TN & FP & FN & TP \\
+    \midrule
+    Trénovacia & Percentilové pravidlo & 52\,592 & 4\,022 & 3\,856 & 2\,250 \\
+    & Logistická regresia & 53\,689 & 2\,925 & 2\,759 & 3\,347 \\
+    & Rozhodovací strom & 53\,880 & 2\,734 & 2\,568 & 3\,538 \\
+    & Náhodný les & 54\,472 & 2\,142 & 1\,976 & 4\,130 \\
+    \addlinespace
+    Testovacia & Percentilové pravidlo & 16\,489 & 1\,257 & 1\,151 & 703 \\
+    & Logistická regresia & 16\,814 & 932 & 826 & 1\,028 \\
+    & Rozhodovací strom & 16\,774 & 972 & 866 & 988 \\
+    & Náhodný les & 16\,844 & 902 & 796 & 1\,058 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.94\linewidth]{classifier_comparison.png}
+  \caption{Skutočne vysoké hodnoty zachytené pri rovnakom počte
+  premeraní a kontingenčná tabuľka náhodného lesa na teste.}
+  \label{fig:prediction}
+\end{figure}
+
+Pri lese bolo vysokých 53,98\,\% premeraných hodnôt (\textit{precision}).
+Výber má 5,71-násobok očakávanej výťažnosti náhodného výberu
+(\textit{lift}). V 796 prípadoch ostala vysoká hodnota nezachytená.
+Celková presnosť sama nestačí: ak by sme nepremerali nič, bola by
+90,54\,\%, ale senzitivita by bola nulová. ROC-AUC hodnotí celé poradie,
+aj pri iných počtoch premeraní. Senzitivita lesa na tréningu (67,64\,\%)
+prevyšuje testovaciu senzitivitu, preto interpretáciu zakladáme na
+teste. Rozdiel 30 prípadov voči logistickej regresii je pozorovaný
+rozdiel na jednom rozdelení; interval neistoty sme neodhadovali.
+
+V ekonomickom modeli z časti~\ref{sec:objectives} je pri rovnakom počte
+premeraní odhad rozdielu medzi referenčným pravidlom a lesom
+$355\,c_{\mathrm{nezachytenie}}$. Tento prepočet predpokladá
+rovnakú jednotkovú cenu nezachyteného prípadu; bez skutočnej ceny
+nemožno výsledok vyjadriť v eurách.
+
+\subsection{Opisná úloha}
+Podľa zvoleného pravidla vyhrali tri skupiny pri K-Means
+(stabilita 0,768, silueta 0,035) a štyri pri GMM
+(stabilita 0,575, silueta 0,022). Štyri skupiny K-Means boli mierne
+stabilnejšie (0,787), no zvolené tri mali porovnateľnú siluetu.
+Po trénovaní na celom train bola zhoda medzi vybranými metódami
+na validácii ARI 0,345. Nízke siluety hovoria o slabom oddelení
+pri použitej metrike vzdialenosti. Nevieme potvrdiť skutočný počet
+výrobných stavov.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Profily na validácii. Znamienka vyjadrujú smer rozdielu
+  od priemeru trénovacích dát. Identifikátory sú lokálne pre metódu.}
+  \label{tab:profiles}
+  \begin{tabular}{@{}llrrl@{}}
+    \toprule
+    Metóda & Profil & Riadky & Vysoké (\%) & Najvýraznejšie merania \\
+    \midrule
+    K-Means & 0 & 6\,175 & 5,64 & \texttt{f\_12} $-$, \texttt{f\_07} $+$, \texttt{f\_11} $+$ \\
+            & 1 & 4\,589 & 22,75 & \texttt{f\_10} $+$, \texttt{f\_11} $-$, \texttt{f\_13} $-$ \\
+            & 2 & 4\,916 & 2,73 & \texttt{f\_13} $+$, \texttt{f\_12} $+$, \texttt{f\_10} $-$ \\
+    \addlinespace
+    GMM & 0 & 4\,054 & 25,80 & \texttt{f\_10} $+$, \texttt{f\_11} $-$, \texttt{f\_13} $-$ \\
+        & 1 & 5\,467 & 6,60 & \texttt{f\_07} $+$, \texttt{f\_10} $-$, \texttt{f\_25} $+$ \\
+        & 2 & 2\,785 & 2,19 & \texttt{f\_08} $+$, \texttt{f\_11} $+$, \texttt{f\_12} $-$ \\
+        & 3 & 3\,374 & 1,72 & \texttt{f\_12} $+$, \texttt{f\_13} $+$, \texttt{f\_07} $-$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.91\linewidth]{cluster_profile_kmeans.png}\\[.4ex]
+  \includegraphics[width=.91\linewidth]{cluster_profile_gmm.png}
+  \caption{Priemery meraní v profiloch K-Means a GMM v jednotkách
+  trénovacej smerodajnej odchýlky. Spoločná farebná škála umožňuje
+  porovnať veľkosť odchýlok.}
+  \label{fig:heatmaps}
+\end{figure}
+
+V oboch metódach sa objavil profil s nadpriemerným \texttt{f\_10}
+a podpriemerným \texttt{f\_11}. V tomto profile malo vysoké \texttt{f\_09}
+22,75\,\% pozorovaní pri K-Means a 25,80\,\% pri GMM, oproti 9,73\,\%
+po celej validácii. Naopak, v profile GMM s vyšším \texttt{f\_12} a
+\texttt{f\_13} to bolo iba 1,72\,\%. Tabuľka~\ref{tab:profiles}
+a obr.~\ref{fig:heatmaps} sumarizujú profily. Podiel vysokých meraní
+sme zisťovali až po vytvorení skupín.
+
+\subsection{Konsenzus a cena aproximácie}
+Pri hlasovaní sa metódy zhodli na 11\,628 validačných riadkoch
+(74,16\,\%) a na 14\,293 testovacích riadkoch (72,92\,\%).
+Toto pokrytie vyjadruje zhodu priradení. Na teste sa medzi profilmi
+GMM pohybovalo od 62,50\,\% do 83,62\,\%. Ukážka zobrazenia
+zhody a nezhody je na obr.~\ref{fig:pca}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.94\linewidth]{pca_cluster_consensus.png}
+  \caption{Dve zobrazenia tej istej vzorky 2\,200 validačných
+  pozorovaní. Sivé krížiky sú nezhodné hlasy. Prvé dve komponenty
+  vysvetľujú 10,49\,\% trénovacieho rozptylu, prvé tri 15,17\,\%;
+  PCA napomáha vizualizácii, klastrovanie prebehlo v 28 rozmeroch.}
+  \label{fig:pca}
+\end{figure}
+
+Rozhodovací strom s hĺbkou 12 a aspoň 20 pozorovaniami v liste
+zopakoval na teste 74,09\,\% výsledkov konsenzu (makro-F1 0,756).
+Samotný zarovnaný K-Means dosiahol 72,92\,\% a makro-F1 0,671,
+pretože vždy priradí profil a nikdy sa nezdrží rozhodnutia.
+Strom rozpoznal 59,07\,\% sporov, ale v 2\,172 z 5\,307 sporných
+prípadov aj tak priradil konkrétny profil.
+Pri jednovláknovom meraní na 19\,600 riadkoch mal strom medián
+2,36~ms oproti 12,92~ms pri hlasovaní, vrátane predspracovania.
+Absolútne časy závisia od prostredia. Zrýchlenie v tomto experimente
+neodôvodňuje výmenu konsenzu, pretože strom príliš často dáva určitý
+výsledok pri nezhode.

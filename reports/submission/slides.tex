@@ -1,0 +1,175 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[slovak]{babel}
+\usepackage{fontspec}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\input{metadata}
+
+\definecolor{Ink}{HTML}{15313A}
+\definecolor{Teal}{HTML}{116572}
+\definecolor{Soft}{HTML}{EAF4F5}
+\definecolor{Slate}{HTML}{496069}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{frametitle}{fg=Ink}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{highlight}{fg=Ink,bg=Soft}
+\setbeamercolor{footer}{fg=Slate,bg=white}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3ex,dp=1.5ex,leftskip=8mm,rightskip=8mm]{footer}%
+    \scriptsize LATENTRA \enspace / \enspace \ProjectCourse\hfill\insertframenumber
+  \end{beamercolorbox}%
+}
+\newcommand{\labeltext}[1]{{\small\color{Teal}\bfseries #1}\par}
+
+\title{Latentra: prioritizácia premeraní a opis prevádzkových profilov}
+\author{\TeamNames}
+
+\begin{document}
+
+\begin{frame}
+  \labeltext{SEMESTRÁLNE ZADANIE · OZ 2026}
+  \vspace{.8em}
+  {\Huge\bfseries Ktorých 10 zo 100\par}
+  {\Huge\bfseries pozorovaní premerať?\par}
+  \vspace{.9em}
+  {\large Latentra · prioritizácia premeraní a opis prevádzkových profilov\par}
+  \vspace{1.15em}
+  \begin{beamercolorbox}[sep=1ex]{highlight}
+    \textbf{O 355 viac vysokých hodnôt} pri rovnakých 1\,960 premeraniach
+    v porovnaní s percentilovým pravidlom.
+  \end{beamercolorbox}
+  \ifx\TeamNames\empty\else\vspace{.65em}{\small\TeamNames\par}\fi
+\end{frame}
+
+\begin{frame}{Keď nie je čas premerať celú dávku}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}
+      \labeltext{VSTUP A KAPACITA}
+      \begin{itemize}
+        \item 98\,000 simulovaných pozorovaní; na výber máme 28 dostupných meraní.
+        \item \texttt{f\_09} skryjeme pri skórovaní. Hodnotu nad 16 berieme ako vysokú
+          podľa trénovacieho percentilu.
+        \item Kapacita 10\,\% určuje počet premeraní. Senzitivita hovorí,
+          akú časť všetkých vysokých hodnôt v tejto kapacite zachytíme.
+      \end{itemize}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \labeltext{PREČO ZAČAŤ JEDNODUCHÝM PRAVIDLOM}
+      \includegraphics[width=\linewidth]{f09_high_rate_by_f08.png}
+      {\scriptsize Pri nízkom \texttt{f\_08} bolo vysoké \texttt{f\_09}
+      na trénovacích dátach častejšie.\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Rovnaká kapacita, o 355 viac zachytených hodnôt}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.62\textwidth}
+      \labeltext{TEST · 19\,600 POZOROVANÍ · 1\,960 PREMERANÍ}
+      \vspace{.4em}
+      \small
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Metóda & Zachytené & Senzitivita \\
+        \midrule
+        Percentilové pravidlo & 703 & 37,92\,\% \\
+        Logistická regresia & 1\,028 & 55,45\,\% \\
+        Rozhodovací strom & 988 & 53,29\,\% \\
+        \textbf{Náhodný les} & \textbf{1\,058} & \textbf{57,07\,\%} \\
+        \bottomrule
+      \end{tabular}
+      \vspace{.6em}
+
+      {\scriptsize Parametre sme ladili v troch stratifikovaných foldoch na train.
+      Les vyhral na validácii; čísla v tabuľke sú z odloženého testu.\par}
+    \end{column}
+    \begin{column}{.34\textwidth}
+      \begin{beamercolorbox}[sep=1ex]{highlight}
+        {\huge\bfseries +355\par}
+        oproti percentilovému pravidlu
+
+        \medskip
+        {\Large\bfseries +30\par}
+        oproti logistickej regresii
+      \end{beamercolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ktoré profily majú viac vysokých hodnôt?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.57\textwidth}
+      \labeltext{GMM · 4 PROFILY NA VALIDÁCII}
+      \includegraphics[width=\linewidth]{cluster_profile_gmm.png}
+      {\scriptsize Farby ukazujú odchýlky od trénovacieho priemeru
+      v jednotkách smerodajnej odchýlky.\par}
+    \end{column}
+    \begin{column}{.39\textwidth}
+      \labeltext{POZOROVANÝ PODIEL VYSOKÝCH HODNÔT}
+      \begin{itemize}
+        \item Profil 0: \textbf{25,80\,\%}, vyššie \texttt{f\_10} a nižšie \texttt{f\_11}.
+        \item Profil 3: \textbf{1,72\,\%}, vyššie \texttt{f\_12} a \texttt{f\_13}.
+        \item K-Means našiel podobný profil s vyšším podielom. Zhluky sú slabo oddelené;
+          skutočné stavy nepoznáme.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Kedy sa dva modely zhodnú?}
+  \labeltext{K-MEANS A GMM · PRIRADÍME PROFIL IBA PRI ZHODE}
+  \vspace{.3em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.57\textwidth}
+      \includegraphics[width=\linewidth]{pca_cluster_consensus.png}
+      {\scriptsize Sivé krížiky označujú nezhodu na zobrazenej validačnej vzorke.\par}
+    \end{column}
+    \begin{column}{.39\textwidth}
+      \begin{beamercolorbox}[sep=1ex]{highlight}
+        {\Large\bfseries 72,92\,\%\par}
+        testovacie pokrytie konsenzu
+      \end{beamercolorbox}
+      \medskip
+      Strom bol približne 5,5-krát rýchlejší, ale v 40,93\,\% sporných
+      prípadov aj tak priradil konkrétny profil.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Nasadenie: od dávky k zoznamu na premeranie}
+  \labeltext{CSV S MERANIAMI \enspace$\longrightarrow$\enspace SKÓROVANIE
+  \enspace$\longrightarrow$\enspace ZORADENÉ ID}
+  \small
+\begin{verbatim}
+uv run --locked python -m latentra.review \
+  --input batch.csv --output recheck.csv --budget 0.10
+\end{verbatim}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \labeltext{PRVÉ RIADKY Z TESTOVACIEHO VÝSTUPU}
+      \begin{tabular}{@{}rrr@{}}
+        \toprule
+        \texttt{id} & \texttt{rank} & \texttt{risk\_score} \\
+        \midrule
+        60283 & 1 & 0,985276 \\
+        23155 & 2 & 0,983993 \\
+        90823 & 3 & 0,981345 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{.51\textwidth}
+      \begin{beamercolorbox}[sep=1ex]{highlight}
+        \textbf{Obsluha dostane poradie,} výsledok zistí premeraním.
+        Pred použitím na linke treba overenie na reálnych dátach
+        a dohodnutý limit aj rozpočet.
+      \end{beamercolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

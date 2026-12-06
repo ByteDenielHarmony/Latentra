@@ -1,0 +1,58 @@
+\section{Pochopenie a príprava dát}
+\label{sec:data}
+
+Súbor \texttt{data.csv} obsahuje 98\,000 pozorovaní s jedinečným
+\texttt{id} a 29 anonymnými meraniami. Sedem atribútov
+(\texttt{f\_07} až \texttt{f\_13}) je celočíselných a 22 spojitých.
+Jednotky a fyzikálne významy nie sú známe. \texttt{sample\_submission.csv}
+je šablóna výstupu, ďalšie pozorovania ani skutočné stavy neobsahuje;
+spájanie týchto súborov nie je potrebné.
+
+Pôvodné pozície riadkov sme premiešali pomocou \texttt{default\_rng(42)}.
+Rozdelenie zachováva 62\,720 trénovacích, 15\,680 validačných a 19\,600
+testovacích riadkov (64/16/20). Test sa použil na záverečné hodnotenie.
+Reprodukcia vyžaduje pôvodné poradie CSV. V dátach nie sú chýbajúce
+merania ani duplicitné vektory meraní. Preto sme nedopĺňali hodnoty
+ani nevyraďovali duplicitné vektory.
+
+\subsection{Explorácia a extrémne hodnoty}
+Na trénovacej množine sme vypočítali opisné charakteristiky, kvartily
+a Pearsonove a Spearmanove korelácie pre všetkých 406 dvojíc.
+Rozsah \texttt{f\_09} je 0 až 44, medián 7, kvartily 4 a 11.
+Hranice definované 1,5-násobkom medzikvartilového rozpätia prekročilo
+2\,148 hodnôt \texttt{f\_09}. Extrémy sme ponechali: neexistuje údaj
+o chybe merania a horný koniec rozdelenia je súčasťou skúmanej úlohy.
+
+Najsilnejší lineárny vzťah má dvojica \texttt{f\_08} a \texttt{f\_09}
+(Pearson $-0{,}361$, Spearman $-0{,}343$). Pearsonova korelácia
+\texttt{f\_12} s \texttt{f\_09} je $-0{,}297$. Podmienku
+$\texttt{f\_09}>16$ spĺňa 6\,106 trénovacích riadkov (9,74\,\%).
+Pri \texttt{f\_08} najviac 4 je podiel 21,97\,\%, pri \texttt{f\_08}
+aspoň 10 iba 2,03\,\% (obr.~\ref{fig:eda}). Ide o súvislosť využiteľnú
+na určenie priority; príčinný mechanizmus z dát nevyplýva.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.58\linewidth]{f09_high_rate_by_f08.png}
+  \caption{Podiel vysokých hodnôt \texttt{f\_09} podľa intervalov
+  \texttt{f\_08} na trénovacích dátach. Nad stĺpcami je aj počet
+  pozorovaní v intervale.}
+  \label{fig:eda}
+\end{figure}
+
+\subsection{Odvodené hodnoty a výber atribútov}
+Cieľový príznak je binárny: 1 práve vtedy, keď $\texttt{f\_09}>16$.
+Pri ordinálnom porovnaní s týmto cieľom majú najväčšie absolútne
+Spearmanove korelácie \texttt{f\_08} ($-0{,}287$),
+\texttt{f\_13} ($-0{,}261$) a \texttt{f\_11} ($-0{,}229$).
+Pre transparentné referenčné pravidlo sme odvodili priemer empirických
+percentilov \texttt{f\_08} a \texttt{f\_12}, motivovaný ich zápornými
+vzťahmi s pôvodným meraním. Percentil je podiel trénovacích hodnôt
+menších alebo rovných posudzovanej hodnote.
+
+Pre klasifikátory sme ponechali všetkých 28 prípustných meraní: slabá
+párová korelácia nevylučuje prínos pri spoločnom pôsobení viacerých
+atribútov. Výber zredukovanej množiny sme experimentálne nehodnotili.
+\texttt{id} slúži iba na identifikáciu riadkov a reprodukovateľné
+rozhodovanie pri zhodnom skóre. \texttt{f\_09} ani jeho odvodeniny
+nevstupujú do modelov.

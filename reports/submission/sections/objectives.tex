@@ -1,0 +1,36 @@
+\section{Pochopenie problému a cieľa}
+\label{sec:objectives}
+
+\subsection{Biznis cieľ}
+Predstavme si pracovisko kontroly kvality, na ktorom pri časti dávky
+chýba jedno meranie, no ostatné merania sú dostupné. Ak má obsluha
+kapacitu premerať len desať zo sto pozorovaní, musí sa rozhodnúť, ktoré
+premeria ako prvé. Cieľom je pri tej istej kapacite znížiť počet
+nezachytených vysokých hodnôt. Ide o simulovaný scenár; nepoznáme skutočný
+dôvod chýbajúceho merania ani technické medze konkrétneho zariadenia.
+
+\subsection{Ciele KDD, zdroje a kritériá úspechu}
+Prediktívna úloha: zoradiť pozorovania podľa rizika
+$\texttt{f\_09}>16$ pomocou ostatných 28 meraní. Výsledok využijeme na
+výber prvých 10\,\% pozorovaní. Hranica 16 je 90. percentil trénovacích
+hodnôt a predstavuje pracovnú definíciu vysokej hodnoty. Technický limit
+v dátach nie je určený.
+
+Opisná úloha: nájsť a porovnať skupiny pozorovaní s podobnými
+meraniami, charakterizovať ich a zistiť, ako sa medzi nimi líši výskyt
+vysokej hodnoty. Pri tvorbe skupín tiež vynechávame \texttt{f\_09}.
+Zdrojom je súbor simulovaných meraní z Kaggle~\cite{kaggle-jul-2022};
+riešenie sleduje fázy CRISP-DM~\cite{crisp-dm}. Kód je v Pythone,
+modely používajú knižnicu scikit-learn~\cite{scikit-learn}.
+
+Hlavná metrika je senzitivita pri 10\,\% kapacite: $\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$,
+teda podiel zachytených vysokých hodnôt. Ďalej uvádzame kontingenčné
+tabuľky, celkovú presnosť, špecificitu, podiel vysokých vo výbere a
+ROC-AUC. Jednoduchý ekonomický model je
+\[
+  C = k\,c_{\mathrm{premeranie}} + \mathrm{FN}\,c_{\mathrm{nezachytenie}},
+\]
+kde $k$ je počet premeraní a $c_{\mathrm{nezachytenie}}$ cena jedného
+nezachyteného vysokého merania. Pri rovnakom $k$ sa rozdiel v celkových
+nákladoch odvíja od rozdielu v počte nezachytených prípadov. Jednotkové
+náklady nie sú k dispozícii, preto sumu v eurách neurčujeme.
