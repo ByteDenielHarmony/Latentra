@@ -1,12 +1,12 @@
 \section{Pochopenie a príprava dát}
 \label{sec:data}
 
-Súbor \texttt{data.csv} obsahuje 98\,000 pozorovaní s jedinečným
-\texttt{id} a 29 anonymnými meraniami. Sedem atribútov
-(\texttt{f\_07} až \texttt{f\_13}) je celočíselných a 22 spojitých.
-Jednotky a fyzikálne významy nie sú známe. \texttt{sample\_submission.csv}
-je šablóna výstupu, ďalšie pozorovania ani skutočné stavy neobsahuje;
-spájanie týchto súborov nie je potrebné.
+Dataset \textit{Tabular Playground Series -- Jul 2022}
+(Kaggle~\cite{tabular-playground-series-jul-2022}) obsahuje simulované merania
+na zhlukovanie výrobných stavov. \texttt{data.csv} má 98\,000 riadkov,
+jedinečné \texttt{id} a 29 anonymných meraní bez známych jednotiek a významu
+(7 celočíselných: \texttt{f\_07}--\texttt{f\_13}; 22 spojitých).
+\texttt{sample\_submission.csv} je len šablóna, preto súbory nespájame.
 
 Pôvodné pozície riadkov sme premiešali pomocou \texttt{default\_rng(42)}.
 Rozdelenie zachováva 62\,720 trénovacích, 15\,680 validačných a 19\,600
